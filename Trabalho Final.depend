@@ -1,5 +1,5 @@
 # depslib dependency file v1.0
-1763080211 source:c:\users\jeehl\onedrive\desktop\trabalhos  2025.02\algprog\trabalho final\main.c
+1764981849 source:c:\users\jeehl\onedrive\desktop\trabalhos  2025.02\algprog\trabalho final\main.c
 	"raylib.h"
 	"Trabalho Final.h"
 	<stdio.h>
@@ -9,10 +9,10 @@
 	<stdio.h>
 	<math.h>
 
-1763080195 c:\users\jeehl\onedrive\desktop\trabalhos  2025.02\algprog\trabalho final\trabalho final.h
+1764981924 c:\users\jeehl\onedrive\desktop\trabalhos  2025.02\algprog\trabalho final\trabalho final.h
+	"raylib.h"
 	<stdio.h>
 	<string.h>
-	"raylib.h"
 
 1764181295 source:c:\users\jeehl\onedrive\desktop\trabalhos  2025.02\algprog\trabalho final\testes.c
 	<stdio.h>

@@ -1,11 +1,13 @@
 #ifndef TrabalhoFinal_H
 #define TrabalhoFinal_H
 
-//--------------------------------------------
-// CONSTANTES
+#include "raylib.h"
 #include <stdio.h>
 #include <string.h>
-#include "raylib.h"
+
+//--------------------------------------------
+// CONSTANTES
+
 
 //CONSTANTES PARA JOGADOR
 #define MAXNOMEJOGADOR 10
@@ -14,12 +16,17 @@
 
 //OUTRAS
 #define OPCOES 4
-#define LARGURA 960
-#define ALTURA 800
+#define LARGURA_MAPA 960
+#define ALTURA_MAPA 800
+#define TAM_LINHA 20
+#define TAM_COL 24
+#define TAM 40
+#define MAXINIM 10
 
 //CONSTANTES PARA AVIÃO
-#define LARGURA_AVIAO 40
-#define ALTURA_AVIAO 40
+#define LARGURA_SPRITE 40
+#define ALTURA_SPRITE 40
+#define VEL_AVIAO -5
 
 //CONSTANTES PARA TIROS
 #define LARG_TIRO 5
@@ -40,6 +47,29 @@ typedef struct{
     JOGADOR rankingJogadores[MAXJOGADORES];
 }RANKING;
 
+typedef struct{
+    Vector2 posicao;
+    int velocidade;
+    bool ativo;
+}TIRO;
+
+typedef struct{
+    Vector2 posicao;
+    Texture2D esquerda;
+    Texture2D direita;
+    float velocidade;
+    bool ativo;
+}INIMIGO;
+
+typedef struct{
+    Vector2 posicao;
+    int velocidade;
+    Texture2D centralizado;
+    Texture2D curvaEsquerda;
+    Texture2D curvaDireita;
+    Texture2D explosao;
+    bool ativo;
+}AVIAO;
 
 //--------------------------------------------
 // PROTÓTIPOS:
@@ -55,6 +85,20 @@ JOGADOR criaJogador();
 void carregarJogo();
 
 void imprimeRanking(RANKING r);
+
+TIRO CriarTiro(Vector2 origem);
+
+void DispararTiro(TIRO tiros[], Vector2 origem);
+
+void AtualizarTiro(TIRO *tiro); // Atualiza a posição e o estado do tiro
+
+void DesenhaTiro(TIRO tiro);
+
+void ColisaoTiroInimigo(JOGADOR *j, TIRO *t, char *mapa[ALTURA_MAPA][LARGURA_MAPA]);
+
+
+//--------------------------------------------
+// FUNÇÕES
 
 JOGADOR criaJogador(char nomearquivo[]){
     JOGADOR j_return, j_aux;
@@ -92,6 +136,7 @@ JOGADOR criaJogador(char nomearquivo[]){
 return j_return;
 }
 
+//----------------//
 int menu(){
 
 int estado = 0;
@@ -103,7 +148,7 @@ int estado = 0;
     char rankingJogo[50] = "Ranking";
     char sairJogo[50] = "Sair";
 
-        InitWindow(LARGURA, ALTURA, "River INF");
+        InitWindow(LARGURA_MAPA, ALTURA_MAPA, "River INF");
         SetTargetFPS(60);
 
 
@@ -179,6 +224,161 @@ int estado = 0;
                     }
 
 return opcaoSelecionada;
+}
+
+//----------------//
+
+TIRO CriarTiro(Vector2 origem) {
+    TIRO t;
+    t.posicao = origem;
+    t.velocidade = VEL_TIRO;
+    t.ativo = true;
+
+return t;
+}
+
+//----------------//
+
+void DispararTiro(TIRO tiros[], Vector2 origem){
+
+    for(int i = 0; i < MAXTIROS; i++){
+
+        if(!tiros[i].ativo){
+            tiros[i] = CriarTiro(origem);
+            break;
+        }
+    }
+}
+
+//----------------//
+
+void AtualizarTiro(TIRO *tiro) {
+
+    if (tiro->ativo){
+        tiro->posicao.y += tiro->velocidade;
+        if (tiro->posicao.y < 0)
+            tiro->ativo = false;
+    }
+}
+
+//----------------//
+
+void DesenhaTiro(TIRO tiro) {
+    if (tiro.ativo)
+        DrawRectangle(tiro.posicao.x, tiro.posicao.y, LARG_TIRO, COMPR_TIRO, YELLOW);
+}
+
+AVIAO CriaAviao(){
+    AVIAO a;
+
+        a.posicao.x = LARGURA_MAPA/2 - LARGURA_SPRITE/2;
+        a.posicao.y = ALTURA_MAPA - ALTURA_SPRITE - 150;
+        a.velocidade = VEL_AVIAO;
+        a.centralizado = LoadTexture("C:\\Users\\jeehl\\Documents\\Trabalho Final\\Imagens\\plane.png");
+        a.curvaEsquerda = LoadTexture("C:\\Users\\jeehl\\Documents\\Trabalho Final\\Imagens\\left-plane.png");
+        a.curvaDireita = LoadTexture("C:\\Users\\jeehl\\Documents\\Trabalho Final\\Imagens\\right-plane.png");
+        a.explosao = LoadTexture("C:\\Users\\jeehl\\Documents\\Trabalho Final\\Imagens\\explosao.png");
+        a.ativo = true;
+
+return a;
+}
+
+//----------------//
+
+void ColisaoTiroInimigo(JOGADOR *j, TIRO *t, char *mapa[ALTURA_MAPA][LARGURA_MAPA]){
+
+    if(t->ativo){
+        int centroX = t->posicao.x + LARG_TIRO/2;
+        int coordX = centroX / 40;
+        int coordY = t->posicao.y / 40;
+
+        if(coordY>=0){
+
+            switch(*mapa[coordY][coordX]){
+                case 'N':
+                    j->pontuacao += 30;
+                    t->ativo = false;
+                    *mapa[coordY][coordX] = ' ';
+                    break;
+                case 'H':
+                    j->pontuacao += 60;
+                    t->ativo = false;
+                    *mapa[coordY][coordX] = ' ';
+                    break;
+                case 'P':
+                    j->pontuacao += 200;
+                    t->ativo = false;
+                    *mapa[coordY][coordX] = ' ';
+                    break;
+            }
+        }
+    }
+}
+
+void carregarFase(int fase, char mapa[TAM_LINHA][TAM_COL]) {
+    char linha[256];
+    FILE *arq = NULL;
+
+    switch(fase){
+        case 1: arq = fopen("fase1.txt", "r"); break;
+        case 2: arq = fopen("fase2.txt", "r"); break;
+        case 3: arq = fopen("fase3.txt", "r"); break;
+        case 4: arq = fopen("fase4.txt", "r"); break;
+        case 5: arq = fopen("fase5.txt", "r"); break;
+    }
+
+    if (!arq) {
+        printf("Erro ao abrir o arquivo!\n");
+        return;
+    }
+
+    for (int i = 0; i < TAM_LINHA; i++) {
+
+        if (!fgets(linha, sizeof(linha), arq)) {
+            // se acabar o arquivo, preencher resto com espaço
+            memset(mapa[i], ' ', TAM_COL);
+            continue;
+        }
+
+        // remove o \n
+        linha[strlen(linha)-1] = '\0';
+
+        // copia a linha para o mapa
+        int n = strlen(linha);
+
+        // copia só até onde existe texto
+        for (int j = 0; j < TAM_COL; j++) {
+            mapa[i][j] = (j < n) ? linha[j] : ' ';
+        }
+    }
+
+    fclose(arq);
+}
+
+INIMIGO criaInimigo(char elemento, int posX, int posY){
+   INIMIGO ini;
+   ini.posicao.x = posX;
+   ini.posicao.y = posY;
+
+   switch(elemento){
+        case 'N':
+            ini.esquerda = LoadTexture("C:\\Users\\jeehl\\Documents\\Trabalho Final\\Imagens\\left-navio.png");
+            ini.direita = LoadTexture("C:\\Users\\jeehl\\Documents\\Trabalho Final\\Imagens\\right-navio.png");
+            ini.velocidade = 2.5;
+            ini.ativo = true;
+            break;
+
+        case 'H':
+            ini.esquerda = LoadTexture("C:\\Users\\jeehl\\Documents\\Trabalho Final\\Imagens\\left-helicoptero.png");
+            ini.direita = LoadTexture("C:\\Users\\jeehl\\Documents\\Trabalho Final\\Imagens\\right-helicoptero.png");
+            ini.velocidade = 2.0;
+            ini.ativo = true;
+            break;
+        case 'P':
+            break;
+    }
+
+return ini;
 }
 
 #endif
