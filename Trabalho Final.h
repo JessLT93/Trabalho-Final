@@ -22,11 +22,12 @@
 #define TAM_COL 24
 #define TAM 40
 #define MAXINIM 10
+#define VEL_INI 5
 
 //CONSTANTES PARA AVIÃO
 #define LARGURA_SPRITE 40
 #define ALTURA_SPRITE 40
-#define VEL_AVIAO -5
+#define VEL_AVIAO -7
 
 //CONSTANTES PARA TIROS
 #define LARG_TIRO 5
@@ -57,9 +58,17 @@ typedef struct{
     Vector2 posicao;
     Texture2D esquerda;
     Texture2D direita;
+    Texture2D explosao;
     float velocidade;
     bool ativo;
+    int direcao;
 }INIMIGO;
+
+typedef struct{
+    Vector2 posicao;
+    Texture2D textura;
+    bool ativo;
+}PONTE;
 
 typedef struct{
     Vector2 posicao;
@@ -148,8 +157,8 @@ int estado = 0;
     char rankingJogo[50] = "Ranking";
     char sairJogo[50] = "Sair";
 
-        InitWindow(LARGURA_MAPA, ALTURA_MAPA, "River INF");
-        SetTargetFPS(60);
+        //InitWindow(LARGURA_MAPA, ALTURA_MAPA, "River INF");
+        //SetTargetFPS(60);
 
 
             while (estado == 0){
@@ -274,13 +283,50 @@ AVIAO CriaAviao(){
         a.posicao.x = LARGURA_MAPA/2 - LARGURA_SPRITE/2;
         a.posicao.y = ALTURA_MAPA - ALTURA_SPRITE - 150;
         a.velocidade = VEL_AVIAO;
-        a.centralizado = LoadTexture("C:\\Users\\jeehl\\Documents\\Trabalho Final\\Imagens\\plane.png");
-        a.curvaEsquerda = LoadTexture("C:\\Users\\jeehl\\Documents\\Trabalho Final\\Imagens\\left-plane.png");
-        a.curvaDireita = LoadTexture("C:\\Users\\jeehl\\Documents\\Trabalho Final\\Imagens\\right-plane.png");
-        a.explosao = LoadTexture("C:\\Users\\jeehl\\Documents\\Trabalho Final\\Imagens\\explosao.png");
+        a.centralizado = LoadTexture("C:\\Users\\jeehl\\OneDrive\\Desktop\\Trabalhos  2025.02\\AlgProg\\Trabalho Final\\Imagens\\plane.png");
+        a.curvaEsquerda = LoadTexture("C:\\Users\\jeehl\\OneDrive\\Desktop\\Trabalhos  2025.02\\AlgProg\\Trabalho Final\\Imagens\\left-plane.png");
+        a.curvaDireita = LoadTexture("C:\\Users\\jeehl\\OneDrive\\Desktop\\Trabalhos  2025.02\\AlgProg\\Trabalho Final\\Imagens\\right-plane.png");
+        a.explosao = LoadTexture("C:\\Users\\jeehl\\OneDrive\\Desktop\\Trabalhos  2025.02\\AlgProg\\Trabalho Final\\Imagens\\explosao.png");
         a.ativo = true;
 
 return a;
+}
+
+INIMIGO criaInimigo(char elemento, int posX, int posY){
+   INIMIGO ini;
+   ini.posicao.x = posX;
+   ini.posicao.y = posY;
+   ini.direcao = 1;
+
+   switch(elemento){
+        case 'N':
+            ini.esquerda = LoadTexture("C:\\Users\\jeehl\\OneDrive\\Desktop\\Trabalhos  2025.02\\AlgProg\\Trabalho Final\\Imagens\\left-navio.png");
+            ini.direita = LoadTexture("C:\\Users\\jeehl\\OneDrive\\Desktop\\Trabalhos  2025.02\\AlgProg\\Trabalho Final\\Imagens\\right-navio.png");
+            ini.explosao = LoadTexture("C:\\Users\\jeehl\\OneDrive\\Desktop\\Trabalhos  2025.02\\AlgProg\\Trabalho Final\\Imagens\\explosao.png");
+            ini.velocidade = VEL_INI;
+            ini.ativo = true;
+            break;
+
+        case 'H':
+            ini.esquerda = LoadTexture("C:\\Users\\jeehl\\OneDrive\\Desktop\\Trabalhos  2025.02\\AlgProg\\Trabalho Final\\Imagens\\left-helicoptero.png");
+            ini.direita = LoadTexture("C:\\Users\\jeehl\\OneDrive\\Desktop\\Trabalhos  2025.02\\AlgProg\\Trabalho Final\\Imagens\\right-helicoptero.png");
+            ini.velocidade = VEL_INI;
+            ini.ativo = true;
+            break;
+    }
+
+return ini;
+}
+
+PONTE criaPonte(int posX, int posY){
+PONTE ponte;
+
+    ponte.posicao.x = posX;
+    ponte.posicao.y = posY;
+    ponte.textura = LoadTexture("C:\\Users\\jeehl\\OneDrive\\Desktop\\Trabalhos  2025.02\\AlgProg\\Trabalho Final\\Imagens\\ponte.png");
+    ponte.ativo = true;
+
+return ponte;
 }
 
 //----------------//
@@ -355,30 +401,82 @@ void carregarFase(int fase, char mapa[TAM_LINHA][TAM_COL]) {
     fclose(arq);
 }
 
-INIMIGO criaInimigo(char elemento, int posX, int posY){
-   INIMIGO ini;
-   ini.posicao.x = posX;
-   ini.posicao.y = posY;
+void carregarInimigos (char mapa[TAM_LINHA][TAM_COL], INIMIGO navio[], INIMIGO helic[], int *totalNavios, int *totalHelic)
+{
+        for (int i=0; i < TAM_LINHA; i++)
+        {
+            for (int j=0; j < TAM_COL; j++)
+            {
+                if (mapa[i][j] == 'N')
+                {
+                    navio[*totalNavios] = criaInimigo('N', j*TAM, i*TAM);
+                    (*totalNavios)++;
+                }
+                if (mapa[i][j] == 'H')
+                {
+                    helic[*totalHelic] = criaInimigo('H', j*TAM, i*TAM);
+                    (*totalHelic)++;
+                }
+            }
+        }
+}
 
-   switch(elemento){
-        case 'N':
-            ini.esquerda = LoadTexture("C:\\Users\\jeehl\\Documents\\Trabalho Final\\Imagens\\left-navio.png");
-            ini.direita = LoadTexture("C:\\Users\\jeehl\\Documents\\Trabalho Final\\Imagens\\right-navio.png");
-            ini.velocidade = 2.5;
-            ini.ativo = true;
-            break;
+void atualizaPosicaoInimigos(char mapa[TAM_LINHA][TAM_COL], INIMIGO *ini){
+int i, j;
 
-        case 'H':
-            ini.esquerda = LoadTexture("C:\\Users\\jeehl\\Documents\\Trabalho Final\\Imagens\\left-helicoptero.png");
-            ini.direita = LoadTexture("C:\\Users\\jeehl\\Documents\\Trabalho Final\\Imagens\\right-helicoptero.png");
-            ini.velocidade = 2.0;
-            ini.ativo = true;
-            break;
-        case 'P':
-            break;
+    if (ini->ativo)
+    {
+        Rectangle colisao = {ini->posicao.x, ini->posicao.y, TAM, TAM};
+
+        for (int i=0; i < TAM_LINHA; i++)
+        {
+            for (int j=0; j < TAM_COL; j++)
+            {
+                if (mapa[i][j] == 'T')
+                {
+                    Rectangle bloco = {j*TAM, i*TAM, TAM, TAM };
+
+                    if (CheckCollisionRecs(colisao, bloco))
+                    {
+                        ini->direcao *= -1; // rebater
+                        ini->velocidade *= -1;
+                    }
+                }
+            }
+        }
+
+        ini->posicao.x += ini->velocidade;
+
+        if (ini->direcao == 1)
+            DrawTexture(ini->direita, ini->posicao.x, ini->posicao.y, WHITE);
+        else
+            DrawTexture(ini->esquerda, ini->posicao.x, ini->posicao.y, WHITE);
     }
 
-return ini;
 }
+
+void desenhaMapa(char mapa[TAM_LINHA][TAM_COL])
+{
+
+    for (int i=0; i < TAM_LINHA; i++)
+    {
+        for (int j = 0; j < TAM_COL; j++)
+        {
+            if (mapa[i][j] == 'T')
+            {
+                Rectangle bloco = {j*TAM, i*TAM, TAM, TAM};
+                DrawRectangle(j*TAM, i*TAM, TAM, TAM, DARKGREEN);
+            }
+        }
+    }
+
+}
+
+void testeColisao(char mapa[TAM_LINHA][TAM_COL], Rectangle aviao_colisao, int *morreu, float *tempo_colisao){
+
+
+
+}
+
 
 #endif
