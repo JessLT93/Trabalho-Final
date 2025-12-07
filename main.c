@@ -15,16 +15,30 @@ int main (void){
     AVIAO aviao;
     INIMIGO navio[MAXINIM], helic[MAXINIM];
     PONTE pontes[MAXINIM];
-    int n = 0, h = 0;
+    JOGADOR jogador;
+
+    strcpy(jogador.nomeJogador, "Jessica");
+    jogador.idJogador = 1;
+    jogador.pontuacao = 0;
+
+
+    TIRO tiros [MAXTIROS];
+    int n = 0, h = 0, p = 0;
     int morreu = 0;
     float tempo_colisao;
     Texture2D atualizaPosicao_aviao = aviao.centralizado;
     char mapa[TAM_LINHA][TAM_COL];
     Rectangle aviao_colisao = {aviao.posicao.x, aviao.posicao.y, LARGURA_SPRITE, ALTURA_SPRITE};
+    Vector2 saidaTiro;
     escolha = menu();
     aviao = CriaAviao();
     carregarFase(1, mapa);
     carregarInimigos(mapa, navio, helic, &n, &h);
+
+
+
+    for (int i=0; i < MAXTIROS; i++)
+        tiros[i].ativo = false;
 
     while (!WindowShouldClose())                // loop principal do jogo
     {
@@ -32,34 +46,25 @@ int main (void){
             BeginDrawing();
             ClearBackground(DARKBLUE);
 
+            // Atirar
 
-            //MOVE AVIÃO
-            if (!morreu)
+            if (IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_K))
             {
-                aviao.posicao.y += VEL_AVIAO;               // -= para o aviao ir para cima
-
-                    if (IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A))                // se o jogador clicar na seta para esquerda ou em 'a', o avião vira para a esquerda
-                    {
-                        atualizaPosicao_aviao = aviao.curvaEsquerda;
-                        aviao.posicao.x -= 5;                                                                      // e se movimenta pelo eixo x
-
-                    } else
-                        if (IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D))           // se o jogador clicar na seta para direita ou em 'd', o avião vira para a direita
-                        {
-                            atualizaPosicao_aviao = aviao.curvaDireita;
-                            aviao.posicao.x += 5;                                                                      // e se movimenta pelo eixo x
-
-                        } else                                              // senão, não vira para nenhum dos lados
-                            atualizaPosicao_aviao = aviao.centralizado;
+                saidaTiro.x = aviao.posicao.x + LARGURA_SPRITE/2 -2;
+                saidaTiro.y = aviao.posicao.y;
+                DispararTiro(tiros, saidaTiro);
             }
 
 
+            for (int i=0; i < MAXTIROS; i++)
+                AtualizarTiro(&jogador, navio, helic, pontes, &n, &h, &p, &tiros[i]);
+
+
+            moveAviao(&aviao, &atualizaPosicao_aviao, &morreu);
             aviao_colisao.x = aviao.posicao.x;                 // assim o retângulo (para lógica de colisão) acompanha o movimento do avião
             aviao_colisao.y = aviao.posicao.y;
 
             desenhaMapa(mapa);
-
-            testeColisao(mapa, aviao_colisao, &morreu, &tempo_colisao);
 
             if (morreu)
             {
@@ -80,13 +85,19 @@ int main (void){
 
 
             for(int i=0; i<n; i++)
-                atualizaPosicaoInimigos(mapa, &navio[i]);
+                if(navio[i].ativo)
+                    atualizaPosicaoInimigos(mapa, &navio[i]);
 
             for(int i=0; i<h; i++)
-                atualizaPosicaoInimigos(mapa, &helic[i]);
+                if(helic[i].ativo)
+                    atualizaPosicaoInimigos(mapa, &helic[i]);
 
 
             DrawTexture(atualizaPosicao_aviao, aviao.posicao.x, aviao.posicao.y, WHITE);
+
+            for (int i=0; i < MAXTIROS; i++)
+                DesenhaTiro(tiros[i]);
+
             EndDrawing();
 
     }

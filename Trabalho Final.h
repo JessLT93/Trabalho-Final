@@ -11,7 +11,7 @@
 
 //CONSTANTES PARA JOGADOR
 #define MAXNOMEJOGADOR 10
-#define MAXNOMEARQUIVO 10
+#define MAXNOMEARQUIVO 20
 #define MAXJOGADORES 10
 
 //OUTRAS
@@ -27,13 +27,13 @@
 //CONSTANTES PARA AVIÃO
 #define LARGURA_SPRITE 40
 #define ALTURA_SPRITE 40
-#define VEL_AVIAO -7
+#define VEL_AVIAO -2.5
 
 //CONSTANTES PARA TIROS
 #define LARG_TIRO 5
 #define COMPR_TIRO 10
 #define MAXTIROS 45
-#define VEL_TIRO -8
+#define VEL_TIRO -40
 
 //--------------------------------------------
 // ESTRUTURAS
@@ -77,6 +77,7 @@ typedef struct{
     Texture2D curvaEsquerda;
     Texture2D curvaDireita;
     Texture2D explosao;
+    int combustivel;
     bool ativo;
 }AVIAO;
 
@@ -99,11 +100,11 @@ TIRO CriarTiro(Vector2 origem);
 
 void DispararTiro(TIRO tiros[], Vector2 origem);
 
-void AtualizarTiro(TIRO *tiro); // Atualiza a posição e o estado do tiro
+void AtualizarTiro(JOGADOR *jogador, INIMIGO navios[], INIMIGO helic[], PONTE pontes[], int *totalN, int *totalH, int *totalP, TIRO *tiro);
 
 void DesenhaTiro(TIRO tiro);
 
-void ColisaoTiroInimigo(JOGADOR *j, TIRO *t, char *mapa[ALTURA_MAPA][LARGURA_MAPA]);
+void ColisaoTiroInimigo(JOGADOR *j, INIMIGO navios[], INIMIGO helic[], PONTE pontes[], int *totalN, int *totalH, int *totalP, TIRO *t);
 
 
 //--------------------------------------------
@@ -261,13 +262,77 @@ void DispararTiro(TIRO tiros[], Vector2 origem){
 
 //----------------//
 
-void AtualizarTiro(TIRO *tiro) {
+void AtualizarTiro(JOGADOR *jogador, INIMIGO navios[], INIMIGO helic[], PONTE pontes[], int *totalN, int *totalH, int *totalP, TIRO *tiro) {
 
     if (tiro->ativo){
         tiro->posicao.y += tiro->velocidade;
+        ColisaoTiroInimigo(jogador, navios, helic, pontes, totalN, totalH, totalP, tiro);
+
         if (tiro->posicao.y < 0)
             tiro->ativo = false;
     }
+}
+
+void ColisaoTiroInimigo(JOGADOR *j, INIMIGO navios[], INIMIGO helic[], PONTE pontes[], int *totalN, int *totalH, int *totalP, TIRO *t)
+{
+    Rectangle tiros = {t->posicao.x, t->posicao.y, TAM, TAM};
+
+        // TESTA COLISÃO TIRO-NAVIOS
+        for(int i=0; i<*totalN; i++)
+        {
+            Rectangle n = {navios[i].posicao.x, navios[i].posicao.y, TAM, TAM};
+
+            if (CheckCollisionRecs(tiros, n))
+            {
+                j->pontuacao += 30;
+                t->ativo = false;
+                navios[i].ativo = false;
+                for(int j = i; j < *totalN; j++){
+                        navios[j] = navios[j+1];
+                }
+
+                *totalN--;
+                return;
+            }
+        }
+
+        // TESTA COLISÃO TIRO-HELICÓPTEROS
+        for(int i=0; i<*totalH; i++)
+        {
+            Rectangle h = {helic[i].posicao.x, helic[i].posicao.y, TAM, TAM};
+
+            if (CheckCollisionRecs(tiros, h))
+            {
+                j->pontuacao += 60;
+                t->ativo = false;
+                helic[i].ativo = false;
+                for(int j = i; j < *totalN; j++){
+                    helic[j] = helic[j+1];
+                }
+
+                *totalH--;
+                return;
+            }
+        }
+
+        //TESTA COLISÃO TIRO-PONTES
+        for(int i=0; i<*totalP; i++)
+        {
+            Rectangle p = {pontes[i].posicao.x, pontes[i].posicao.y, TAM, TAM};
+
+            if (CheckCollisionRecs(tiros, p))
+            {
+                j->pontuacao += 200;
+                t->ativo = false;
+                pontes[i].ativo = false;
+                for(int j = i; j < *totalP; j++){
+                    pontes[j] = pontes[j+1];
+                }
+
+                *totalP--;
+                return;
+            }
+        }
 }
 
 //----------------//
@@ -283,10 +348,11 @@ AVIAO CriaAviao(){
         a.posicao.x = LARGURA_MAPA/2 - LARGURA_SPRITE/2;
         a.posicao.y = ALTURA_MAPA - ALTURA_SPRITE - 150;
         a.velocidade = VEL_AVIAO;
-        a.centralizado = LoadTexture("C:\\Users\\jeehl\\OneDrive\\Desktop\\Trabalhos  2025.02\\AlgProg\\Trabalho Final\\Imagens\\plane.png");
-        a.curvaEsquerda = LoadTexture("C:\\Users\\jeehl\\OneDrive\\Desktop\\Trabalhos  2025.02\\AlgProg\\Trabalho Final\\Imagens\\left-plane.png");
-        a.curvaDireita = LoadTexture("C:\\Users\\jeehl\\OneDrive\\Desktop\\Trabalhos  2025.02\\AlgProg\\Trabalho Final\\Imagens\\right-plane.png");
-        a.explosao = LoadTexture("C:\\Users\\jeehl\\OneDrive\\Desktop\\Trabalhos  2025.02\\AlgProg\\Trabalho Final\\Imagens\\explosao.png");
+        a.centralizado = LoadTexture("Imagens\\plane.png");
+        a.curvaEsquerda = LoadTexture("Imagens\\left-plane.png");
+        a.curvaDireita = LoadTexture("Imagens\\right-plane.png");
+        a.explosao = LoadTexture("Imagens\\explosao.png");
+        a.combustivel = 100;
         a.ativo = true;
 
 return a;
@@ -300,16 +366,16 @@ INIMIGO criaInimigo(char elemento, int posX, int posY){
 
    switch(elemento){
         case 'N':
-            ini.esquerda = LoadTexture("C:\\Users\\jeehl\\OneDrive\\Desktop\\Trabalhos  2025.02\\AlgProg\\Trabalho Final\\Imagens\\left-navio.png");
-            ini.direita = LoadTexture("C:\\Users\\jeehl\\OneDrive\\Desktop\\Trabalhos  2025.02\\AlgProg\\Trabalho Final\\Imagens\\right-navio.png");
-            ini.explosao = LoadTexture("C:\\Users\\jeehl\\OneDrive\\Desktop\\Trabalhos  2025.02\\AlgProg\\Trabalho Final\\Imagens\\explosao.png");
+            ini.esquerda = LoadTexture("Imagens\\left-navio.png");
+            ini.direita = LoadTexture("Imagens\\right-navio.png");
+            ini.explosao = LoadTexture("Imagens\\explosao.png");
             ini.velocidade = VEL_INI;
             ini.ativo = true;
             break;
 
         case 'H':
-            ini.esquerda = LoadTexture("C:\\Users\\jeehl\\OneDrive\\Desktop\\Trabalhos  2025.02\\AlgProg\\Trabalho Final\\Imagens\\left-helicoptero.png");
-            ini.direita = LoadTexture("C:\\Users\\jeehl\\OneDrive\\Desktop\\Trabalhos  2025.02\\AlgProg\\Trabalho Final\\Imagens\\right-helicoptero.png");
+            ini.esquerda = LoadTexture("Imagens\\left-helicoptero.png");
+            ini.direita = LoadTexture("Imagens\\right-helicoptero.png");
             ini.velocidade = VEL_INI;
             ini.ativo = true;
             break;
@@ -318,48 +384,21 @@ INIMIGO criaInimigo(char elemento, int posX, int posY){
 return ini;
 }
 
-PONTE criaPonte(int posX, int posY){
+PONTE criaPonte(int posX, int posY, int *p){
 PONTE ponte;
 
     ponte.posicao.x = posX;
     ponte.posicao.y = posY;
-    ponte.textura = LoadTexture("C:\\Users\\jeehl\\OneDrive\\Desktop\\Trabalhos  2025.02\\AlgProg\\Trabalho Final\\Imagens\\ponte.png");
+    ponte.textura = LoadTexture("Imagens\\ponte.png");
     ponte.ativo = true;
+    *p++;
 
 return ponte;
 }
 
 //----------------//
 
-void ColisaoTiroInimigo(JOGADOR *j, TIRO *t, char *mapa[ALTURA_MAPA][LARGURA_MAPA]){
 
-    if(t->ativo){
-        int centroX = t->posicao.x + LARG_TIRO/2;
-        int coordX = centroX / 40;
-        int coordY = t->posicao.y / 40;
-
-        if(coordY>=0){
-
-            switch(*mapa[coordY][coordX]){
-                case 'N':
-                    j->pontuacao += 30;
-                    t->ativo = false;
-                    *mapa[coordY][coordX] = ' ';
-                    break;
-                case 'H':
-                    j->pontuacao += 60;
-                    t->ativo = false;
-                    *mapa[coordY][coordX] = ' ';
-                    break;
-                case 'P':
-                    j->pontuacao += 200;
-                    t->ativo = false;
-                    *mapa[coordY][coordX] = ' ';
-                    break;
-            }
-        }
-    }
-}
 
 void carregarFase(int fase, char mapa[TAM_LINHA][TAM_COL]) {
     char linha[256];
@@ -410,11 +449,13 @@ void carregarInimigos (char mapa[TAM_LINHA][TAM_COL], INIMIGO navio[], INIMIGO h
                 if (mapa[i][j] == 'N')
                 {
                     navio[*totalNavios] = criaInimigo('N', j*TAM, i*TAM);
+                    mapa[i][j] = ' ';
                     (*totalNavios)++;
                 }
                 if (mapa[i][j] == 'H')
                 {
                     helic[*totalHelic] = criaInimigo('H', j*TAM, i*TAM);
+                    mapa[i][j] = ' ';
                     (*totalHelic)++;
                 }
             }
@@ -472,10 +513,24 @@ void desenhaMapa(char mapa[TAM_LINHA][TAM_COL])
 
 }
 
-void testeColisao(char mapa[TAM_LINHA][TAM_COL], Rectangle aviao_colisao, int *morreu, float *tempo_colisao){
+void moveAviao (AVIAO *aviao, Texture2D *aviaoPosicaoAtual, int *morreu)
+{
+    if (!(*morreu))
+    {
+        // aviao->posicao.y += VEL_AVIAO;               // -= para o aviao ir para cima
 
-
-
+            if (IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A))                // se o jogador clicar na seta para esquerda ou em 'a', o avião vira para a esquerda
+            {
+                *aviaoPosicaoAtual = aviao->curvaEsquerda;
+                    aviao->posicao.x -= 5;                                                                      // e se movimenta pelo eixo x
+            } else
+                if (IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D))           // se o jogador clicar na seta para direita ou em 'd', o avião vira para a direita
+                {
+                    *aviaoPosicaoAtual = aviao->curvaDireita;
+                    aviao->posicao.x += 5;                                                                      // e se movimenta pelo eixo x
+                } else                                              // senão, não vira para nenhum dos lados
+                    *aviaoPosicaoAtual = aviao->centralizado;
+    }
 }
 
 
