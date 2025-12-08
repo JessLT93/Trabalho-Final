@@ -12,6 +12,7 @@ int main (void){
     SetTargetFPS(60);
 
     int escolha;
+
     AVIAO aviao;
     INIMIGO navio[MAXINIM], helic[MAXINIM];
     PONTE pontes[MAXINIM];
@@ -25,6 +26,10 @@ int main (void){
     int n = 0, h = 0, p = 0;
     int faseAtual = 1;
     bool morreu = false;
+
+    char *telasFase1[] = {"fase1_pt1.txt", "fase1_pt2.txt"};
+    int numTelasFase1 = 2;
+    int atualTelaFase1 = 0;
     float tempo_colisao;
     char mapa[TAM_LINHA][TAM_COL];
     Texture2D atualizaPosicao_aviao = aviao.centralizado;
@@ -33,8 +38,9 @@ int main (void){
     Vector2 saidaTiro;
     escolha = menu();
     aviao = CriaAviao();
-    carregarFase(faseAtual, mapa);
+    carregarFase(telasFase1[atualTelaFase1], mapa);
     carregarInimigos(mapa, navio, helic, &n, &h);
+
     int linhaCamera = encontraLinhaCamera(mapa);
 
     Camera2D camera = {0};
@@ -57,21 +63,41 @@ int main (void){
 
                 if(camera.target.y < 0)
                 {
-                    faseAtual++;
-                    n=0;
-                    h=0;
-                    p=0;
+                   if (faseAtual == 1)
+                   {
+                       atualTelaFase1++;
 
-                    carregarFase(faseAtual, mapa);
-                    carregarInimigos(mapa, navio, helic, &n, &h);
+                       if (atualTelaFase1 < numTelasFase1)
+                       {
+                           resetaInimigos(navio, helic, &n, &h);
+                           carregarFase(telasFase1[atualTelaFase1], mapa);
+                           carregarInimigos(mapa, navio, helic, &n, &h);
+                           camera.target.y = linhaCamera * TAM + ALTURA_MAPA/2;
+                           aviao.posicao.y = camera.target.y - ALTURA_MAPA/2 + ALTURA_SPRITE/2;
 
-                    linhaCamera = encontraLinhaCamera(mapa);
-                    camera.target.y = linhaCamera * TAM + ALTURA_MAPA/2;
-                    aviao.posicao.y = camera.target.y - ALTURA_MAPA/2 + ALTURA_SPRITE/2;
+                           aviao.combustivel -=10;
+                       } else
+                       {
+                           faseAtual = 2;
+                           atualTelaFase1 = 0;
+                           resetaInimigos(navio, helic, &n, &h);
+                           carregarFase("fase2.txt", mapa);
+                           carregarInimigos(mapa, navio, helic, &n, &h);
 
-                    aviao.combustivel -= 10;
+                           linhaCamera = encontraLinhaCamera(mapa);
+                           camera.target.y = linhaCamera * TAM + ALTURA_MAPA/2;
+                           aviao.posicao.y = camera.target.y - ALTURA_MAPA/2 + ALTURA_SPRITE/2;
+
+                           aviao.combustivel -=10;
+                       }
+                   } else if (faseAtual == 2)
+                   {
+                       faseAtual++;
+                       resetaInimigos(navio, helic, &n, &h);
+                       carregarFase("fase3.txt", mapa);
+                       carregarInimigos(mapa, navio, helic, &n, &h);
+                   }
                 }
-
 
 
             BeginDrawing();
@@ -105,23 +131,6 @@ int main (void){
             ColisaoInimigosAviao(&aviao, aviao_colisao, navio, helic, n, h, &atualizaPosicao_aviao, &morreu, &tempo_colisao);
             resetaAviao(&aviao, &atualizaPosicao_aviao, &morreu, &tempo_colisao);
 
-            if (morreu)
-            {
-
-                if (GetTime() - tempo_colisao < 0.5)     // se "morreu" for verdadeira:
-                {
-                    atualizaPosicao_aviao = aviao.explosao;
-                        // o "tempo_colisao" está "travado" no tempo em que ocorreu a colisão, enquanto o GetTime() aumenta pois
-                 }
-                 else
-                 {                                                              // o jogo ainda está rodando, e se essa subtração for maior que 0.5 (o que vai ocorrer), reseta a posição do avião
-                    aviao.posicao.x = (LARGURA_MAPA/2) - (LARGURA_SPRITE/2);
-                    aviao.posicao.y = ALTURA_MAPA - ALTURA_SPRITE - 150;
-                    atualizaPosicao_aviao = aviao.centralizado;
-                    morreu = false;                                         // e o "morreu" volta a ser falso
-                 }
-            }
-
 
             for(int i=0; i<n; i++)
                 if(navio[i].ativo)
@@ -149,6 +158,7 @@ int main (void){
                 sprintf(textoCabecalho, "Vidas: %d\t\t Combustivel: %d\t\t Nivel: %d\t\t Score: %d\t\t", aviao.vidas, aviao.combustivel, faseAtual, jogador.pontuacao);
                 DrawText(textoCabecalho, 10, 10, 20, WHITE);
             //===============================================
+
 
             EndDrawing();
 

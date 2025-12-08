@@ -405,18 +405,17 @@ return ponte;
 
 
 
-void carregarFase(int fase, char mapa[TAM_LINHA][TAM_COL]) {
+void carregarFase(char *arquivo, char mapa[TAM_LINHA][TAM_COL]) {
     char linha[256];
-    FILE *arq = NULL;
-    AVIAO a;
+    FILE *arq = fopen(arquivo, "r");
 
-    switch(fase){
+    /*switch(fase){
         case 1: arq = fopen("fase1.txt", "r"); break;
         case 2: arq = fopen("fase2.txt", "r"); break;
         case 3: arq = fopen("fase3.txt", "r"); break;
         case 4: arq = fopen("fase4.txt", "r"); break;
         case 5: arq = fopen("fase5.txt", "r"); break;
-    }
+    }*/
 
     if (!arq) {
         printf("Erro ao abrir o arquivo!\n");
@@ -434,17 +433,15 @@ void carregarFase(int fase, char mapa[TAM_LINHA][TAM_COL]) {
         // remove o \n
         linha[strlen(linha)-1] = '\0';
 
-        // copia a linha para o mapa
-        int n = strlen(linha);
-
         // copia só até onde existe texto
         for (int j = 0; j < TAM_COL; j++) {
-            mapa[i][j] = (j < n) ? linha[j] : ' ';
+            mapa[i][j] = (j < strlen(linha)) ? linha[j] : ' ';
         }
     }
 
     fclose(arq);
 }
+
 
 void carregarInimigos (char mapa[TAM_LINHA][TAM_COL], INIMIGO navio[], INIMIGO helic[], int *totalNavios, int *totalHelic)
 {
@@ -535,12 +532,12 @@ void moveAviao (AVIAO *aviao, Texture2D *aviaoPosicaoAtual, bool *morreu)
             if (IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A))                // se o jogador clicar na seta para esquerda ou em 'a', o avião vira para a esquerda
             {
                 *aviaoPosicaoAtual = aviao->curvaEsquerda;
-                    aviao->posicao.x -= 5;                                                                      // e se movimenta pelo eixo x
+                    aviao->posicao.x -= 10;                                                                      // e se movimenta pelo eixo x
             } else
                 if (IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D))           // se o jogador clicar na seta para direita ou em 'd', o avião vira para a direita
                 {
                     *aviaoPosicaoAtual = aviao->curvaDireita;
-                    aviao->posicao.x += 5;                                                                      // e se movimenta pelo eixo x
+                    aviao->posicao.x += 10;                                                                      // e se movimenta pelo eixo x
                 } else                                              // senão, não vira para nenhum dos lados
                     *aviaoPosicaoAtual = aviao->centralizado;
     }
@@ -581,6 +578,7 @@ void ColisaoTerraAviao (AVIAO *aviao, Rectangle aviao_colisao, char mapa[TAM_LIN
                         *morreu = true;
                         *tempo_colisao = GetTime();
                         aviao->vidas--;
+
                     }
 
             }
@@ -602,6 +600,8 @@ void ColisaoInimigosAviao (AVIAO *aviao, Rectangle aviao_colisao, INIMIGO navios
                     *morreu = true;
                     *tempo_colisao = GetTime();
                     navios[i].ativo = 0;
+                    aviao->vidas--;
+
                 }
         }
     }
@@ -618,6 +618,8 @@ void ColisaoInimigosAviao (AVIAO *aviao, Rectangle aviao_colisao, INIMIGO navios
                     *morreu = true;
                     *tempo_colisao = GetTime();
                     helic[i].ativo = 0;
+                    aviao->vidas--;
+
                 }
         }
     }
@@ -632,6 +634,18 @@ void resetaAviao(AVIAO *aviao, Texture2D *atualizaPosicao_aviao, bool *morreu, f
         *atualizaPosicao_aviao = aviao->centralizado;
         *morreu = false;
     }
+}
+
+void resetaInimigos(INIMIGO navio[], INIMIGO helic[], int *n, int *h)
+{
+    *n = 0;
+    *h = 0;
+
+        for (int i=0; i < MAXINIM; i++)
+        {
+            navio[i].ativo = false;
+            helic[i].ativo = false;
+        }
 }
 
 #endif
