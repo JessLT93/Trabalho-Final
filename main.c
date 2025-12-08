@@ -61,7 +61,7 @@ int main (void){
         camera.target.y -= VEL_SCROLL;
         aviao.posicao.y = camera.target.y + ALTURA_MAPA/2 - ALTURA_SPRITE;
 
-                if(camera.target.y < 0)
+                if(camera.target.y < -400)
                 {
                    if (faseAtual == 1)
                    {
@@ -122,7 +122,7 @@ int main (void){
 
 
             moveAviao(&aviao, &atualizaPosicao_aviao, &morreu);
-            aviao_colisao.x = aviao.posicao.x;                 // assim o retângulo (para lógica de colisão) acompanha o movimento do avião
+            aviao_colisao.x = aviao.posicao.x;                 // assim o retÃ¢ngulo (para lÃ³gica de colisÃ£o) acompanha o movimento do aviÃ£o
             aviao_colisao.y = aviao.posicao.y;
 
             desenhaMapa(mapa);
@@ -150,7 +150,7 @@ int main (void){
             EndMode2D();
 
 
-            /* ISSO AQUI PRECISA IR PARA UMA FUNÇÃO DEPOIS
+            /* ISSO AQUI PRECISA IR PARA UMA FUNÃ‡ÃƒO DEPOIS
             ============================================= */
                 char textoCabecalho[200];
 
