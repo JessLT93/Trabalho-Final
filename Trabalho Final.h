@@ -23,6 +23,7 @@
 #define TAM 40
 #define MAXINIM 10
 #define VEL_INI 5
+#define VEL_SCROLL 5
 
 //CONSTANTES PARA AVIÃO
 #define LARGURA_SPRITE 40
@@ -78,6 +79,7 @@ typedef struct{
     Texture2D curvaDireita;
     Texture2D explosao;
     int combustivel;
+    int vidas;
     bool ativo;
 }AVIAO;
 
@@ -87,6 +89,8 @@ typedef struct{
 int menu();
 
 void novoJogo();
+
+void cabecalhoPontuacao();
 
 void salvaJogo();
 
@@ -236,6 +240,7 @@ int estado = 0;
 return opcaoSelecionada;
 }
 
+
 //----------------//
 
 TIRO CriarTiro(Vector2 origem) {
@@ -346,7 +351,6 @@ AVIAO CriaAviao(){
     AVIAO a;
 
         a.posicao.x = LARGURA_MAPA/2 - LARGURA_SPRITE/2;
-        a.posicao.y = ALTURA_MAPA - ALTURA_SPRITE - 150;
         a.velocidade = VEL_AVIAO;
         a.centralizado = LoadTexture("Imagens\\plane.png");
         a.curvaEsquerda = LoadTexture("Imagens\\left-plane.png");
@@ -354,6 +358,7 @@ AVIAO CriaAviao(){
         a.explosao = LoadTexture("Imagens\\explosao.png");
         a.combustivel = 100;
         a.ativo = true;
+        a.vidas = 3;
 
 return a;
 }
@@ -403,6 +408,7 @@ return ponte;
 void carregarFase(int fase, char mapa[TAM_LINHA][TAM_COL]) {
     char linha[256];
     FILE *arq = NULL;
+    AVIAO a;
 
     switch(fase){
         case 1: arq = fopen("fase1.txt", "r"); break;
@@ -464,6 +470,7 @@ void carregarInimigos (char mapa[TAM_LINHA][TAM_COL], INIMIGO navio[], INIMIGO h
 
 void atualizaPosicaoInimigos(char mapa[TAM_LINHA][TAM_COL], INIMIGO *ini){
 int i, j;
+float escalaX, escalaY;
 
     if (ini->ativo)
     {
@@ -486,14 +493,20 @@ int i, j;
             }
         }
 
+
+
         ini->posicao.x += ini->velocidade;
 
-        if (ini->direcao == 1)
-            DrawTexture(ini->direita, ini->posicao.x, ini->posicao.y, WHITE);
-        else
-            DrawTexture(ini->esquerda, ini->posicao.x, ini->posicao.y, WHITE);
+       if (ini->direcao == 1) {
+            escalaX = (float)TAM / ini->direita.width;
+            escalaY = (float)TAM / ini->direita.height;
+            DrawTextureEx(ini->direita, ini->posicao, 0, escalaX, WHITE);
+        } else {
+            escalaX = (float)TAM / ini->esquerda.width;
+            escalaY = (float)TAM / ini->esquerda.height;
+            DrawTextureEx(ini->esquerda, ini->posicao, 0, escalaX, WHITE);
+        }
     }
-
 }
 
 void desenhaMapa(char mapa[TAM_LINHA][TAM_COL])
@@ -513,7 +526,7 @@ void desenhaMapa(char mapa[TAM_LINHA][TAM_COL])
 
 }
 
-void moveAviao (AVIAO *aviao, Texture2D *aviaoPosicaoAtual, int *morreu)
+void moveAviao (AVIAO *aviao, Texture2D *aviaoPosicaoAtual, bool *morreu)
 {
     if (!(*morreu))
     {
@@ -533,5 +546,92 @@ void moveAviao (AVIAO *aviao, Texture2D *aviaoPosicaoAtual, int *morreu)
     }
 }
 
+int encontraLinhaCamera (char mapa[TAM_LINHA][TAM_COL])
+{
+    bool achouLinha;
+
+        for (int i=0; i < TAM_LINHA; i++)
+        {
+            achouLinha = false;
+            for (int j=0; j < TAM_COL; j++)
+            {
+                if (mapa[i][j] == 'T')
+                    achouLinha = true;
+            }
+            if (achouLinha)
+                return i;
+        }
+
+    return -1;
+}
+
+void ColisaoTerraAviao (AVIAO *aviao, Rectangle aviao_colisao, char mapa[TAM_LINHA][TAM_COL], Texture2D *atualizaPosicao_aviao, bool *morreu, float *tempo_colisao)
+{
+    for (int i=0; i < TAM_LINHA; i++)
+    {
+        for (int j=0; j < TAM_COL; j++)
+        {
+            if (mapa[i][j] == 'T')
+            {
+                Rectangle terra_colisao = {j*TAM, i*TAM, TAM, TAM};
+
+                    if (!(*morreu) && CheckCollisionRecs(aviao_colisao, terra_colisao))
+                    {
+                        *atualizaPosicao_aviao = aviao->explosao;
+                        *morreu = true;
+                        *tempo_colisao = GetTime();
+                        aviao->vidas--;
+                    }
+
+            }
+        }
+    }
+}
+
+void ColisaoInimigosAviao (AVIAO *aviao, Rectangle aviao_colisao, INIMIGO navios[], INIMIGO helic[], int n, int h, Texture2D *atualizaPosicao_aviao, bool *morreu, float *tempo_colisao)
+{
+    for (int i=0; i < n; i++)
+    {
+        if (navios[i].ativo)
+        {
+            Rectangle navio_colisao = {navios[i].posicao.x, navios[i].posicao.y, TAM, TAM};
+
+                if (!(*morreu) && CheckCollisionRecs(aviao_colisao, navio_colisao))
+                {
+                    *atualizaPosicao_aviao = aviao->explosao;
+                    *morreu = true;
+                    *tempo_colisao = GetTime();
+                    navios[i].ativo = 0;
+                }
+        }
+    }
+
+    for (int i=0; i < h; i++)
+    {
+        if (helic[i].ativo)
+        {
+            Rectangle helic_colisao = {helic[i].posicao.x, helic[i].posicao.y, TAM, TAM};
+
+                if (!(*morreu) && CheckCollisionRecs(aviao_colisao, helic_colisao))
+                {
+                    *atualizaPosicao_aviao = aviao->explosao;
+                    *morreu = true;
+                    *tempo_colisao = GetTime();
+                    helic[i].ativo = 0;
+                }
+        }
+    }
+}
+
+void resetaAviao(AVIAO *aviao, Texture2D *atualizaPosicao_aviao, bool *morreu, float *tempo_colisao)
+{
+    if (*morreu && (GetTime()- *tempo_colisao > 0.5))
+    {
+        aviao->posicao.x = (LARGURA_MAPA/2) - (LARGURA_SPRITE/2);
+        aviao->posicao.y = ALTURA_MAPA - ALTURA_SPRITE - 150;
+        *atualizaPosicao_aviao = aviao->centralizado;
+        *morreu = false;
+    }
+}
 
 #endif
