@@ -1,3 +1,10 @@
+/*================================================
+    TRABALHO FINAL ALGORITMOS E PROGRAMAÇÃO
+    NOMES: JESSICA LEMES E GABRIELLI MORAIS
+        RIVER-INF           FUNÇÕES
+================================================*/
+
+
 #ifndef TrabalhoFinal_H
 #define TrabalhoFinal_H
 
@@ -114,7 +121,7 @@ void ColisaoTiroInimigo(JOGADOR *j, INIMIGO navios[], INIMIGO helic[], PONTE pon
 //--------------------------------------------
 // FUNÇÕES
 
-JOGADOR criaJogador(char nomearquivo[]){
+JOGADOR criaJogador(char nomearquivo[]){        // Essa função cria um jogador no arquivo binário e retorna ele e suas informações
     JOGADOR j_return, j_aux;
     FILE *arq;
     long int tamanho;
@@ -151,7 +158,7 @@ return j_return;
 }
 
 //----------------//
-int menu(){
+int menu(){                     // essa função faz o menu do jogo e retorna um int (opçãoSelecionada)
 
 int estado = 0;
     int opcaoSelecionada = 0, posicaoY;
@@ -161,10 +168,6 @@ int estado = 0;
     char carregaJogo[50] = "Carregar jogo";
     char rankingJogo[50] = "Ranking";
     char sairJogo[50] = "Sair";
-
-        //InitWindow(LARGURA_MAPA, ALTURA_MAPA, "River INF");
-        //SetTargetFPS(60);
-
 
             while (estado == 0){
                 // fazer uma confirmacao com esc depois !
@@ -243,7 +246,7 @@ return opcaoSelecionada;
 
 //----------------//
 
-TIRO CriarTiro(Vector2 origem) {
+TIRO CriarTiro(Vector2 origem) {        // essa função cria um tiro
     TIRO t;
     t.posicao = origem;
     t.velocidade = VEL_TIRO;
@@ -254,7 +257,7 @@ return t;
 
 //----------------//
 
-void DispararTiro(TIRO tiros[], Vector2 origem){
+void DispararTiro(TIRO tiros[], Vector2 origem){        // essa função dispara um tiro
 
     for(int i = 0; i < MAXTIROS; i++){
 
@@ -269,7 +272,7 @@ void DispararTiro(TIRO tiros[], Vector2 origem){
 
 void AtualizarTiro(JOGADOR *jogador, INIMIGO navios[], INIMIGO helic[], PONTE pontes[], int *totalN, int *totalH, int *totalP, TIRO *tiro, Camera2D camera) {
 
-    if (tiro->ativo){
+    if (tiro->ativo){                           // essa função atualiza o tiro
         tiro->posicao.y += tiro->velocidade;
         ColisaoTiroInimigo(jogador, navios, helic, pontes, totalN, totalH, totalP, tiro);
 
@@ -280,7 +283,7 @@ void AtualizarTiro(JOGADOR *jogador, INIMIGO navios[], INIMIGO helic[], PONTE po
 
 void ColisaoTiroInimigo(JOGADOR *j, INIMIGO navios[], INIMIGO helic[], PONTE pontes[], int *totalN, int *totalH, int *totalP, TIRO *t)
 {
-    Rectangle tiros = {t->posicao.x, t->posicao.y, TAM, TAM};
+    Rectangle tiros = {t->posicao.x, t->posicao.y, TAM, TAM};       // essa função testa a colisão do tiro com os inimigos
 
         // TESTA COLISÃO TIRO-NAVIOS
         for(int i=0; i<*totalN; i++)
@@ -342,12 +345,12 @@ void ColisaoTiroInimigo(JOGADOR *j, INIMIGO navios[], INIMIGO helic[], PONTE pon
 
 //----------------//
 
-void DesenhaTiro(TIRO tiro) {
+void DesenhaTiro(TIRO tiro) {       // essa função desenha o tiro
     if (tiro.ativo)
         DrawRectangle(tiro.posicao.x, tiro.posicao.y, LARG_TIRO, COMPR_TIRO, YELLOW);
 }
 
-AVIAO CriaAviao(){
+AVIAO CriaAviao(){          // essa função cria um avião, desde a sua posição, velocidade, texturas, combustível e vidas, e retorna ele
     AVIAO a;
 
         a.posicao.x = LARGURA_MAPA/2 - LARGURA_SPRITE/2;
@@ -364,7 +367,7 @@ AVIAO CriaAviao(){
 return a;
 }
 
-INIMIGO criaInimigo(char elemento, int posX, int posY){
+INIMIGO criaInimigo(char elemento, int posX, int posY){     // essa função cria os inimigos com suas texturas e retorna eles
    INIMIGO ini;
    ini.posicao.x = posX;
    ini.posicao.y = posY;
@@ -390,7 +393,7 @@ INIMIGO criaInimigo(char elemento, int posX, int posY){
 return ini;
 }
 
-PONTE criaPonte(int posX, int posY, int *p){
+PONTE criaPonte(int posX, int posY, int *p){        // essa função cria uma ponte e retorna ela
 PONTE ponte;
 
     ponte.posicao.x = posX;
@@ -406,17 +409,18 @@ return ponte;
 
 
 
-void carregarFase(int fase, char mapa[TAM_LINHA][TAM_COL]) {
+void carregarFase(int fase, char mapa[TAM_LINHA][TAM_COL]) {        // essa função carrega as fases dos arquivos textos
     char linha[256];
     FILE *arq = NULL;
     AVIAO a;
 
     switch(fase){
-        case 1: arq = fopen("fase1.txt", "r"); break;
-        case 2: arq = fopen("fase2.txt", "r"); break;
-        case 3: arq = fopen("fase3.txt", "r"); break;
-        case 4: arq = fopen("fase4.txt", "r"); break;
-        case 5: arq = fopen("fase5.txt", "r"); break;
+        case 1: arq = fopen("Fases//fase1.txt", "r"); break;
+        case 2: arq = fopen("Fases//fase2.txt", "r"); break;
+        case 3: arq = fopen("Fases//fase3.txt", "r"); break;
+        case 4: arq = fopen("Fases//fase4.txt", "r"); break;
+        case 5: arq = fopen("Fases//fase5.txt", "r"); break;
+        default: printf("Acabou o jogo");
     }
 
     if (!arq) {
@@ -432,15 +436,12 @@ void carregarFase(int fase, char mapa[TAM_LINHA][TAM_COL]) {
             continue;
         }
 
-        // remove o \n
-        linha[strlen(linha)-1] = '\0';
-
         // copia a linha para o mapa
         int n = strlen(linha);
 
         // copia só até onde existe texto
         for (int j = 0; j < TAM_COL; j++) {
-            mapa[i][j] = (j < n) ? linha[j] : ' ';
+            mapa[i][j] = (j < n) ? linha[j] : ' ';      // operador ternário !!
         }
     }
 
@@ -450,7 +451,7 @@ void carregarFase(int fase, char mapa[TAM_LINHA][TAM_COL]) {
 
 void carregarInimigos (char mapa[TAM_LINHA][TAM_COL], INIMIGO navio[], INIMIGO helic[], int *totalNavios, int *totalHelic)
 {
-        for (int i=0; i < TAM_LINHA; i++)
+        for (int i=0; i < TAM_LINHA; i++)       // essa função carrega os inimigos no mapa
         {
             for (int j=0; j < TAM_COL; j++)
             {
@@ -472,7 +473,7 @@ void carregarInimigos (char mapa[TAM_LINHA][TAM_COL], INIMIGO navio[], INIMIGO h
 
 void atualizaPosicaoInimigos(char mapa[TAM_LINHA][TAM_COL], INIMIGO *ini){
 int i, j;
-float escalaX, escalaY;
+float escalaX, escalaY;         // essa função atualiza a posição dos inimigos: se eles baterem na terra, são rebatidos para o lado oposto fazendo o movimento de vai-vem
 
     if (ini->ativo)
     {
@@ -511,7 +512,7 @@ float escalaX, escalaY;
     }
 }
 
-void desenhaMapa(char mapa[TAM_LINHA][TAM_COL])
+void desenhaMapa(char mapa[TAM_LINHA][TAM_COL])     // essa função desenha o mapa
 {
 
     for (int i=0; i < TAM_LINHA; i++)
@@ -528,7 +529,7 @@ void desenhaMapa(char mapa[TAM_LINHA][TAM_COL])
 
 }
 
-void moveAviao (AVIAO *aviao, Texture2D *aviaoPosicaoAtual, bool *morreu)
+void moveAviao (AVIAO *aviao, Texture2D *aviaoPosicaoAtual, bool *morreu)       // essa função movimenta o avião, caso o jogador não tenha morrido
 {
     if (!(*morreu))
     {
@@ -548,7 +549,7 @@ void moveAviao (AVIAO *aviao, Texture2D *aviaoPosicaoAtual, bool *morreu)
     }
 }
 
-int encontraLinhaCamera (char mapa[TAM_LINHA][TAM_COL])
+int encontraLinhaCamera (char mapa[TAM_LINHA][TAM_COL])     // essa função encontra a primeira linha de Terra válida para a câmera iniciar a partir dela
 {
     bool achouLinha;
 
@@ -569,7 +570,7 @@ int encontraLinhaCamera (char mapa[TAM_LINHA][TAM_COL])
 
 void ColisaoTerraAviao (AVIAO *aviao, Rectangle aviao_colisao, char mapa[TAM_LINHA][TAM_COL], Texture2D *atualizaPosicao_aviao, bool *morreu, float *tempo_colisao)
 {
-    for (int i=0; i < TAM_LINHA; i++)
+    for (int i=0; i < TAM_LINHA; i++)       // essa função verifica se o avião colidiu com a terra
     {
         for (int j=0; j < TAM_COL; j++)
         {
@@ -593,7 +594,7 @@ void ColisaoTerraAviao (AVIAO *aviao, Rectangle aviao_colisao, char mapa[TAM_LIN
 
 void ColisaoInimigosAviao (AVIAO *aviao, Rectangle aviao_colisao, INIMIGO navios[], INIMIGO helic[], int n, int h, Texture2D *atualizaPosicao_aviao, bool *morreu, float *tempo_colisao)
 {
-    for (int i=0; i < n; i++)
+    for (int i=0; i < n; i++)       // essa função verifica se o avião colidiu com algum inimigo
     {
         if (navios[i].ativo)
         {
@@ -632,8 +633,8 @@ void ColisaoInimigosAviao (AVIAO *aviao, Rectangle aviao_colisao, INIMIGO navios
 
 void resetaAviao(AVIAO *aviao, Texture2D *atualizaPosicao_aviao, bool *morreu, float *tempo_colisao)
 {
-    if (*morreu && aviao->vidas > 0 && (GetTime()- *tempo_colisao > 0.5))
-    {
+    if (*morreu && aviao->vidas > 0 && (GetTime()- *tempo_colisao > 0.5))       // essa função reseta o avião mas antes dá um delay com a função GetTime() para que seja
+    {                                                                           // possível visualizar a sprite de explosão
         aviao->posicao.x = (LARGURA_MAPA/2) - (LARGURA_SPRITE/2);
         aviao->posicao.y = ALTURA_MAPA - ALTURA_SPRITE - 150;
         *atualizaPosicao_aviao = aviao->centralizado;
@@ -641,7 +642,7 @@ void resetaAviao(AVIAO *aviao, Texture2D *atualizaPosicao_aviao, bool *morreu, f
     }
 }
 
-void resetaInimigos(INIMIGO navio[], INIMIGO helic[], int *n, int *h)
+void zeraInimigos(INIMIGO navio[], INIMIGO helic[], int *n, int *h)       // essa função zera todos os inimigos para a próxima fase
 {
     *n = 0;
     *h = 0;
@@ -656,8 +657,8 @@ void resetaInimigos(INIMIGO navio[], INIMIGO helic[], int *n, int *h)
 void postoGasolina(char mapa[TAM_LINHA][TAM_COL], Texture2D postoGas, AVIAO *aviao, bool *morreu)
 {
 
-    if (aviao->combustivel < 0)
-        *morreu = true;
+    if (aviao->combustivel < 0)         // essa função testa se o avião e o posto de gasolina colidiram, para que haja reabastecimento,
+        *morreu = true;                 // caso não haja combustível, então o jogador perde uma vida
 
     for (int i = 0; i < TAM_LINHA; i++)
     {
@@ -686,43 +687,5 @@ void postoGasolina(char mapa[TAM_LINHA][TAM_COL], Texture2D postoGas, AVIAO *avi
     }
 }
 
-void telaGameOver(JOGADOR jogador)
-{
-    BeginDrawing();
-    ClearBackground(BLACK);
-    char textoPontuacao[100];
-
-    DrawText("Fim de jogo", LARGURA_MAPA/2 - MeasureText("Fim de jogo", 60)/2, ALTURA_MAPA/2 - 100, 60, YELLOW);
-
-    sprintf(textoPontuacao, "Sua pontuacao: %d", jogador.pontuacao);
-    DrawText(textoPontuacao, LARGURA_MAPA/2 - MeasureText(textoPontuacao, 40)/2, ALTURA_MAPA/2, 40, WHITE);
-
-    DrawText("Pressione ESC para sair", LARGURA_MAPA/2 - MeasureText("Pressione ESC para sair", 30)/2, ALTURA_MAPA/2 + 100, 30, YELLOW);
-
-    EndDrawing();
-
-    while (!WindowShouldClose() && !IsKeyPressed(KEY_ESCAPE)) {
-            if(IsKeyPressed(KEY_ESCAPE))
-                break;
-
-    }
-}
-
-bool confirmaSair(void)
-{
-    bool saidaSolicitada = false;
-
-        if (IsKeyPressed(KEY_ESCAPE))
-            saidaSolicitada = true;
-
-        if(saidaSolicitada)
-        {
-            if (IsKeyPressed(KEY_S))
-                return true;
-            if (IsKeyPressed(KEY_N))
-                saidaSolicitada = false;
-        }
-    return false;
-}
 
 #endif
