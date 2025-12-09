@@ -1,0 +1,24 @@
+TTTTT   TT     TTTTT
+TTTTT   TT   N TTTTT
+TTTTT          TTTTT
+TTTTT     H    TTTTT
+TTTTT          TTTTT
+TTTTT  TT      TTTTT
+TTTTT  TT      TTTTT
+TTTTT          TTTTT
+TTTTT   GGGG   TTTTT
+TTTTT          TTTTT
+TTTTT   TT     TTTTT
+TTTTT   TT     TTTTT
+TTTTT          TTTTT
+TTTTT      H   TTTTT
+TTTTT          TTTTT
+TTTTT     TT   TTTTT
+TTTTT     TT   TTTTT
+TTTTT          TTTTT
+TTTTT   N      TTTTT
+TTTTT          TTTTT
+TTTTT          TTTTT
+TTTTT          TTTTT
+TTTTT          TTTTT
+TTTTT          TTTTT

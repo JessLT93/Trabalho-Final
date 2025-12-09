@@ -26,22 +26,20 @@ int main (void){
     int n = 0, h = 0, p = 0;
     int faseAtual = 1;
     bool morreu = false;
-
-    char *telasFase1[] = {"fase1_pt1.txt", "fase1_pt2.txt"};
-    int numTelasFase1 = 2;
-    int atualTelaFase1 = 0;
     float tempo_colisao;
     char mapa[TAM_LINHA][TAM_COL];
     Texture2D atualizaPosicao_aviao = aviao.centralizado;
+    Texture2D gasolina = LoadTexture("Imagens\\gasolina.png");
 
     Rectangle aviao_colisao = {aviao.posicao.x, aviao.posicao.y, LARGURA_SPRITE, ALTURA_SPRITE};
     Vector2 saidaTiro;
     escolha = menu();
     aviao = CriaAviao();
-    carregarFase(telasFase1[atualTelaFase1], mapa);
+    carregarFase(faseAtual, mapa);
     carregarInimigos(mapa, navio, helic, &n, &h);
 
     int linhaCamera = encontraLinhaCamera(mapa);
+    bool gameOver = false;
 
     Camera2D camera = {0};
     camera.target.x = aviao.posicao.x + LARGURA_SPRITE/2;
@@ -61,43 +59,21 @@ int main (void){
         camera.target.y -= VEL_SCROLL;
         aviao.posicao.y = camera.target.y + ALTURA_MAPA/2 - ALTURA_SPRITE;
 
-                if(camera.target.y < -400)
-                {
-                   if (faseAtual == 1)
-                   {
-                       atualTelaFase1++;
+            if(camera.target.y < -400)
+            {
+                faseAtual++;
+                resetaInimigos(navio, helic, &n, &h);
 
-                       if (atualTelaFase1 < numTelasFase1)
-                       {
-                           resetaInimigos(navio, helic, &n, &h);
-                           carregarFase(telasFase1[atualTelaFase1], mapa);
-                           carregarInimigos(mapa, navio, helic, &n, &h);
-                           camera.target.y = linhaCamera * TAM + ALTURA_MAPA/2;
-                           aviao.posicao.y = camera.target.y - ALTURA_MAPA/2 + ALTURA_SPRITE/2;
+                carregarFase(faseAtual, mapa);
+                carregarInimigos(mapa, navio, helic, &n, &h);
 
-                           aviao.combustivel -=10;
-                       } else
-                       {
-                           faseAtual = 2;
-                           atualTelaFase1 = 0;
-                           resetaInimigos(navio, helic, &n, &h);
-                           carregarFase("fase2.txt", mapa);
-                           carregarInimigos(mapa, navio, helic, &n, &h);
+                linhaCamera = encontraLinhaCamera(mapa);
+                camera.target.y = linhaCamera * TAM + ALTURA_MAPA/2;
+                aviao.posicao.y = camera.target.y - ALTURA_MAPA/2 + ALTURA_SPRITE/2;
 
-                           linhaCamera = encontraLinhaCamera(mapa);
-                           camera.target.y = linhaCamera * TAM + ALTURA_MAPA/2;
-                           aviao.posicao.y = camera.target.y - ALTURA_MAPA/2 + ALTURA_SPRITE/2;
+                aviao.combustivel -= 10;
+            }
 
-                           aviao.combustivel -=10;
-                       }
-                   } else if (faseAtual == 2)
-                   {
-                       faseAtual++;
-                       resetaInimigos(navio, helic, &n, &h);
-                       carregarFase("fase3.txt", mapa);
-                       carregarInimigos(mapa, navio, helic, &n, &h);
-                   }
-                }
 
 
             BeginDrawing();
@@ -126,10 +102,16 @@ int main (void){
             aviao_colisao.y = aviao.posicao.y;
 
             desenhaMapa(mapa);
+            postoGasolina(mapa, gasolina, &aviao, &morreu);
 
             ColisaoTerraAviao(&aviao, aviao_colisao, mapa, &atualizaPosicao_aviao, &morreu, &tempo_colisao);
             ColisaoInimigosAviao(&aviao, aviao_colisao, navio, helic, n, h, &atualizaPosicao_aviao, &morreu, &tempo_colisao);
             resetaAviao(&aviao, &atualizaPosicao_aviao, &morreu, &tempo_colisao);
+
+           /* if (aviao.vidas <= 0 || aviao.combustivel <= 0)
+            {
+                telaGameOver(jogador);
+            } */
 
 
             for(int i=0; i<n; i++)
@@ -157,11 +139,10 @@ int main (void){
                 DrawRectangle(5, 5, LARGURA_MAPA-20, 25, DARKGRAY);
                 sprintf(textoCabecalho, "Vidas: %d\t\t Combustivel: %d\t\t Nivel: %d\t\t Score: %d\t\t", aviao.vidas, aviao.combustivel, faseAtual, jogador.pontuacao);
                 DrawText(textoCabecalho, 10, 10, 20, WHITE);
-            //===============================================
+            //=============================================
 
 
             EndDrawing();
-
 
     }
 

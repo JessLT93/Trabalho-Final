@@ -16,10 +16,10 @@
 
 //OUTRAS
 #define OPCOES 4
-#define LARGURA_MAPA 960
-#define ALTURA_MAPA 800
-#define TAM_LINHA 20
-#define TAM_COL 24
+#define LARGURA_MAPA 800
+#define ALTURA_MAPA 960
+#define TAM_LINHA 24
+#define TAM_COL 20
 #define TAM 40
 #define MAXINIM 10
 #define VEL_INI 5
@@ -170,18 +170,18 @@ int estado = 0;
                 // fazer uma confirmacao com esc depois !
                 BeginDrawing();
                 ClearBackground(DARKBLUE);
-                DrawText(nomeJogo, 60, 300, 60, YELLOW);
-                DrawText(inicioJogo, 15, 420, 30, YELLOW);
+                DrawText(nomeJogo, 800/2-MeasureText(nomeJogo,60)/2, 200, 60, YELLOW);
+                DrawText(inicioJogo, 550/2-MeasureText(nomeJogo,30)/2, 300, 30, YELLOW);
 
                 // Opcoes:
-                DrawText(novoJogo, 650, 200, 40, YELLOW);
-                DrawText(carregaJogo, 650, 300, 40, YELLOW);
-                DrawText(rankingJogo, 650, 400, 40, YELLOW);
-                DrawText(sairJogo, 650, 500, 40, YELLOW);
+                DrawText(novoJogo, 200, 450, 40, YELLOW);
+                DrawText(carregaJogo, 200, 550, 40, YELLOW);
+                DrawText(rankingJogo, 200, 650, 40, YELLOW);
+                DrawText(sairJogo, 200, 750, 40, YELLOW);
 
                 //  Onde esta o "quadradinho" de selecao
-                posicaoY = 210 + opcaoSelecionada * 100;            // opcaoSelecionada eh a posicao de cada opcao no eixo Y (200, 300, 400...)
-                DrawRectangle(610, posicaoY, 20, 20, YELLOW);
+                posicaoY = 450 + opcaoSelecionada * 100;            // opcaoSelecionada eh a posicao de cada opcao no eixo Y (200, 300, 400...)
+                DrawRectangle(150, posicaoY+10, 20, 20, YELLOW);
 
                 EndDrawing();
                 //se clicar seta para baixo ou "s"
@@ -205,7 +205,7 @@ int estado = 0;
                                     // novo jogo
                                         SetTargetFPS(10);
                                         BeginDrawing();
-                                        DrawText(novoJogo, 650, 200, 40, PINK);
+                                        DrawText(novoJogo, 200, 450, 40, PINK);
                                         EndDrawing();
                                         estado = 1;
                                     break;
@@ -213,7 +213,7 @@ int estado = 0;
                                     // carregar jogo
                                         SetTargetFPS(10);
                                         BeginDrawing();
-                                        DrawText(carregaJogo, 650, 300, 40, PINK);
+                                        DrawText(carregaJogo, 200, 550, 40, PINK);
                                         EndDrawing();
                                         estado = 1;
                                     break;
@@ -221,7 +221,7 @@ int estado = 0;
                                     // ranking
                                         SetTargetFPS(10);
                                         BeginDrawing();
-                                        DrawText(rankingJogo, 650, 400, 40, PINK);
+                                        DrawText(rankingJogo, 200, 650, 40, PINK);
                                         EndDrawing();
                                         estado = 1;
                                     break;
@@ -229,7 +229,7 @@ int estado = 0;
                                     // sair
                                         SetTargetFPS(10);
                                         BeginDrawing();
-                                        DrawText(sairJogo, 650, 500, 40, PINK);
+                                        DrawText(sairJogo, 200, 750, 40, PINK);
                                         EndDrawing();
                                         estado = 1;
                                     break;
@@ -396,7 +396,7 @@ PONTE ponte;
     ponte.posicao.y = posY;
     ponte.textura = LoadTexture("Imagens\\ponte.png");
     ponte.ativo = true;
-    *p++;
+    (*p)++;
 
 return ponte;
 }
@@ -405,17 +405,18 @@ return ponte;
 
 
 
-void carregarFase(char *arquivo, char mapa[TAM_LINHA][TAM_COL]) {
+void carregarFase(int fase, char mapa[TAM_LINHA][TAM_COL]) {
     char linha[256];
-    FILE *arq = fopen(arquivo, "r");
+    FILE *arq = NULL;
+    AVIAO a;
 
-    /*switch(fase){
+    switch(fase){
         case 1: arq = fopen("fase1.txt", "r"); break;
         case 2: arq = fopen("fase2.txt", "r"); break;
         case 3: arq = fopen("fase3.txt", "r"); break;
         case 4: arq = fopen("fase4.txt", "r"); break;
         case 5: arq = fopen("fase5.txt", "r"); break;
-    }*/
+    }
 
     if (!arq) {
         printf("Erro ao abrir o arquivo!\n");
@@ -433,9 +434,12 @@ void carregarFase(char *arquivo, char mapa[TAM_LINHA][TAM_COL]) {
         // remove o \n
         linha[strlen(linha)-1] = '\0';
 
+        // copia a linha para o mapa
+        int n = strlen(linha);
+
         // copia só até onde existe texto
         for (int j = 0; j < TAM_COL; j++) {
-            mapa[i][j] = (j < strlen(linha)) ? linha[j] : ' ';
+            mapa[i][j] = (j < n) ? linha[j] : ' ';
         }
     }
 
@@ -627,7 +631,7 @@ void ColisaoInimigosAviao (AVIAO *aviao, Rectangle aviao_colisao, INIMIGO navios
 
 void resetaAviao(AVIAO *aviao, Texture2D *atualizaPosicao_aviao, bool *morreu, float *tempo_colisao)
 {
-    if (*morreu && (GetTime()- *tempo_colisao > 0.5))
+    if (*morreu && aviao->vidas > 0 && (GetTime()- *tempo_colisao > 0.5))
     {
         aviao->posicao.x = (LARGURA_MAPA/2) - (LARGURA_SPRITE/2);
         aviao->posicao.y = ALTURA_MAPA - ALTURA_SPRITE - 150;
@@ -646,6 +650,78 @@ void resetaInimigos(INIMIGO navio[], INIMIGO helic[], int *n, int *h)
             navio[i].ativo = false;
             helic[i].ativo = false;
         }
+}
+
+void postoGasolina(char mapa[TAM_LINHA][TAM_COL], Texture2D postoGas, AVIAO *aviao, bool *morreu)
+{
+
+    if (aviao->combustivel < 0)
+        *morreu = true;
+
+    for (int i = 0; i < TAM_LINHA; i++)
+    {
+        for (int j = 0; j < TAM_COL; j++)
+        {
+
+            if (mapa[i][j] == 'G')
+            {
+
+                if (j == 0 || mapa[i][j - 1] != 'G')
+                {
+                    DrawTextureEx(postoGas,(Vector2){j*TAM, i*TAM}, 0, (float)TAM/postoGas.width, WHITE);
+                }
+
+
+                Rectangle aviao_colisao = {aviao->posicao.x, aviao->posicao.y, LARGURA_SPRITE, ALTURA_SPRITE};
+                Rectangle posto_colisao = {j*TAM, i*TAM, TAM, TAM};
+
+                if (CheckCollisionRecs(aviao_colisao, posto_colisao)) {
+                    aviao->combustivel += 30;
+                    if (aviao->combustivel > 100)
+                        aviao->combustivel = 100;
+                }
+            }
+        }
+    }
+}
+
+void telaGameOver(JOGADOR jogador)
+{
+    BeginDrawing();
+    ClearBackground(BLACK);
+    char textoPontuacao[100];
+
+    DrawText("Fim de jogo", LARGURA_MAPA/2 - MeasureText("Fim de jogo", 60)/2, ALTURA_MAPA/2 - 100, 60, YELLOW);
+
+    sprintf(textoPontuacao, "Sua pontuacao: %d", jogador.pontuacao);
+    DrawText(textoPontuacao, LARGURA_MAPA/2 - MeasureText(textoPontuacao, 40)/2, ALTURA_MAPA/2, 40, WHITE);
+
+    DrawText("Pressione ESC para sair", LARGURA_MAPA/2 - MeasureText("Pressione ESC para sair", 30)/2, ALTURA_MAPA/2 + 100, 30, YELLOW);
+
+    EndDrawing();
+
+    while (!WindowShouldClose() && !IsKeyPressed(KEY_ESCAPE)) {
+            if(IsKeyPressed(KEY_ESCAPE))
+                break;
+
+    }
+}
+
+bool confirmaSair(void)
+{
+    bool saidaSolicitada = false;
+
+        if (IsKeyPressed(KEY_ESCAPE))
+            saidaSolicitada = true;
+
+        if(saidaSolicitada)
+        {
+            if (IsKeyPressed(KEY_S))
+                return true;
+            if (IsKeyPressed(KEY_N))
+                saidaSolicitada = false;
+        }
+    return false;
 }
 
 #endif
