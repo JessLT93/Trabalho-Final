@@ -1,20 +1,24 @@
-TTTTT              TTTTT
-TTTTT              TTTTT
-TTTTT   N TTTT     TTTTT
-TTTTT      TTT     TTTTT
-TTTTT     N        TTTTT
-TTTTT        N T N TTTTT
-TTTTT       N  T   TTTTT
-TTTTT              TTTTT
-TTTTT    H         TTTTT
-TTTTT              TTTTT
-TTTTT              TTTTT
-TTTTT      H       TTTTT
-TTTTT              TTTTT
-TTTTT              TTTTT
-TTTTT              TTTTT
-TTTTT              TTTTT
-TTTTT              TTTTT
-TTTTT              TTTTT
-TTTTT              TTTTT
-TTTTT              TTTTT
+TTTTT      N   TTTTT
+TTTTT          TTTTT
+TTTTT   TT     TTTTT
+TTTTT   TT     TTTTT
+TTTTT          TTTTT
+TTTTT       H  TTTTT
+TTTTT GGGG     TTTTT
+TTTTT          TTTTT
+TTTTT     TT   TTTTT
+TTTTT     TT   TTTTT
+TTTTT          TTTTT
+TTTTT   N      TTTTT
+TTTTT          TTTTT
+TTTTT          TTTTT
+TTTTT  TT      TTTTT
+TTTTT  TT   H  TTTTT
+TTTTT          TTTTT
+TTTTT          TTTTT
+TTTTT          TTTTT
+TTTTT          TTTTT
+TTTTT          TTTTT
+TTTTT          TTTTT
+TTTTT          TTTTT
+TTTTT          TTTTT
