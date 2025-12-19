@@ -1,22 +1,22 @@
+TTTTT   H      TTTTT
+TTTTT          TTTTT
+TTTTT   II     TTTTT
+TTTTT   II     TTTTT
+TTTTT          TTTTT
+TTTTT      N   TTTTT
+TTTTT          TTTTT
+TTTTT       II TTTTT
+TTTTT       II TTTTT
+TTTTT          TTTTT
+TTTTT   GGGG   TTTTT
+TTTTT          TTTTT
+TTTTT   II     TTTTT
+TTTTT   II     TTTTT
 TTTTT          TTTTT
 TTTTT     N    TTTTT
 TTTTT          TTTTT
 TTTTT          TTTTT
-TTTTT     H    TTTTT
 TTTTT          TTTTT
-TTTTT          TTTTT
-TTTTT          TTTTT
-TTTTT    N     TTTTT
-TTTTT          TTTTT
-TTTTT          TTTTT
-TTTTT          TTTTT
-TTTTT       H  TTTTT
-TTTTT          TTTTT
-TTTTT          TTTTT
-TTTTT    N     TTTTT
-TTTTT          TTTTT
-TTTTT          TTTTT
-TTTTT     H    TTTTT
 TTTTT          TTTTT
 TTTTT          TTTTT
 TTTTT          TTTTT
